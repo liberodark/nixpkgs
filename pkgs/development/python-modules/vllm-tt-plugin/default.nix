@@ -7,18 +7,19 @@
   pythonAtLeast,
   runCommand,
   setuptools,
-  tblib,
+  pyyaml,
+  regex,
   pytestCheckHook,
   vllm,
 }:
 
 let
-  supportedVllmVersions = [ "0.29.0" ];
+  supportedVllmVersions = [ "0.34.0" ];
 in
 
 buildPythonPackage (finalAttrs: {
   pname = "vllm-tt-plugin";
-  version = "0.1.0-unstable-2026-10-09";
+  version = "0.34.0-unstable-2026-12-18";
   pyproject = true;
 
   disabled = pythonAtLeast "3.14";
@@ -26,8 +27,8 @@ buildPythonPackage (finalAttrs: {
   src = fetchFromGitHub {
     owner = "tenstorrent";
     repo = "vllm-tt-plugin";
-    rev = "c62035d8f16eb591b258a7d5f2b329495829a74c";
-    hash = "sha256-Vq1RLb2+4XzxP9BGYrUaLlCo2JXH/RFL2DtNO1ndp18=";
+    rev = "3f99cc4be43396bb65e691c4d5597ab72b33129d";
+    hash = "sha256-Wv6nU5tWZctbuSJ2O83JYf9pidlGlQSazZEKtqOp9lQ=";
   };
 
   postPatch = ''
@@ -37,7 +38,10 @@ buildPythonPackage (finalAttrs: {
 
   build-system = [ setuptools ];
 
-  dependencies = [ tblib ];
+  dependencies = [
+    pyyaml
+    regex
+  ];
 
   pythonImportsCheck = [ "vllm_tt_plugin" ];
 
@@ -47,7 +51,7 @@ buildPythonPackage (finalAttrs: {
   ];
 
   preCheck = ''
-    export PYTHONPATH=$PWD/ci/host-stubs:$PYTHONPATH
+    export PYTHONPATH=$PWD/tests/host-stubs:$PYTHONPATH
   '';
 
   # Disable Hardware Tests
